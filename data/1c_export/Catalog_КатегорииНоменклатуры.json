@@ -1,0 +1,35 @@
+{
+ "odata.metadata": "http://1c.example.local/ut/odata/standard.odata/$metadata#Catalog_КатегорииНоменклатуры",
+ "value": [
+  {
+   "Ref_Key": "bdd640fb-0667-4ad1-9c80-317fa3b1799d",
+   "Code": "00001",
+   "Description": "Климатическая техника",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "23b8c1e9-3924-46de-beb1-3b9046685257",
+   "Code": "00002",
+   "Description": "Кухонная техника",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "bd9c66b3-ad3c-4d6d-9a3d-1fa7bc8960a9",
+   "Code": "00003",
+   "Description": "Крупная бытовая техника",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "972a8469-1641-4f82-8b9d-2434e465e150",
+   "Code": "00004",
+   "Description": "Уход за домом",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "17fc695a-07a0-4a6e-8822-e8f36c031199",
+   "Code": "00005",
+   "Description": "Красота и здоровье",
+   "DeletionMark": false
+  }
+ ]
+}

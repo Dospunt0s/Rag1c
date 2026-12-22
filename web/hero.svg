@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 196" fill="none">
+<defs>
+ <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14V0H14" stroke="#d7e9df" stroke-width="1"/></pattern>
+ <linearGradient id="card" x2=".8" y2="1"><stop stop-color="#f9fff9"/><stop offset="1" stop-color="#d8efdf"/></linearGradient>
+</defs>
+<ellipse cx="149" cy="99" rx="113" ry="78" fill="url(#grid)"/>
+<ellipse cx="152" cy="165" rx="103" ry="9" fill="#e1efe6"/>
+<g stroke="#174f42" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+<g transform="translate(104 25) rotate(10 57 62)">
+<rect x="3" y="5" width="106" height="125" rx="12" fill="#165e4c"/>
+<rect width="106" height="125" rx="12" fill="#91d3ae"/>
+<path d="M21 19h49M80 19h6" stroke-width="4"/>
+</g>
+<g transform="translate(77 42) rotate(-8 59 59)">
+<rect x="-3" y="4" width="116" height="117" rx="12" fill="#1b6652"/>
+<rect width="116" height="117" rx="12" fill="url(#card)"/>
+<path d="M1 24h114"/>
+<circle cx="13" cy="12" r="2" fill="#1b6652"/><circle cx="23" cy="12" r="2" fill="#1b6652"/>
+<path d="M78 12h24"/>
+<path d="M19 97h79"/>
+<rect x="25" y="76" width="13" height="21" rx="2.4" fill="#a2d8b8"/>
+<rect x="50" y="64" width="13" height="33" rx="2.4" fill="#f9c867"/>
+<rect x="75" y="51" width="13" height="46" rx="2.4" fill="#5bb189"/>
+<path d="m23 61 19-16 13 5 26-15m-10 0h10v10" stroke-width="3.3"/>
+</g>
+<g transform="translate(177 103) rotate(9 30 30)">
+<path d="M4 28A29 29 0 1 1 16 54L1 58l5-15a30 30 0 0 1-2-15Z" fill="#225f50"/>
+<path d="M2 25A29 29 0 1 1 14 51L0 55l4-15a30 30 0 0 1-2-15Z" fill="#ffda87"/>
+<path d="M21 24v4m18-4v4" stroke-width="4.3"/>
+<path d="M24 35q6 7 12 0"/>
+</g>
+<path d="M59 38q0 12 11 13-11 0-11 13-1-12-11-13 10-1 11-13ZM237 64q0 9 9 10-9 1-9 10-1-9-9-10 8-1 9-10Z" fill="#ffc65f" stroke-width="2"/>
+<path d="m44 113 12 3m-7 11 7-3m171-89 7-10m1 18 12-4" stroke="#3b906d" stroke-width="3.4"/>
+<circle cx="99" cy="22" r="3" fill="#f2bc64" stroke-width="1.8"/>
+<circle cx="255" cy="104" r="3.3" fill="#99d6b3" stroke-width="1.8"/>
+</g></svg>

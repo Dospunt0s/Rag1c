@@ -1,0 +1,26 @@
+{
+ "odata.metadata": "http://1c.example.local/ut/odata/standard.odata/$metadata#Catalog_Склады",
+ "value": [
+  {
+   "Ref_Key": "9132b63e-f162-47e4-a9c3-49e03602f8ac",
+   "Code": "00001",
+   "Description": "Основной склад (Москва)",
+   "Город": "Москва",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "366eb16f-508e-4ad7-b7c9-3acfe059a0ee",
+   "Code": "00002",
+   "Description": "Склад Казань",
+   "Город": "Казань",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "e27a984d-6548-41d0-bfcd-9eb1a7cad415",
+   "Code": "00003",
+   "Description": "Склад Екатеринбург",
+   "Город": "Екатеринбург",
+   "DeletionMark": false
+  }
+ ]
+}

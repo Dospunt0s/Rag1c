@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Аналитик 1С · ТехноОпт</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+  <script defer src="vendor/vue.js"></script><script defer src="main.js"></script>
+</head>
+<body>
+<div id="app" v-cloak @keydown.esc="close" @click="menu=null">
+  <div class="shade" v-if="side" @click="side=false"></div>
+  <aside v-if="side">
+    <div class="brand"><img src="mark.svg" alt="" width="34">Аналитик 1С<button class="icon mobile" aria-label="Свернуть" @click="side=false"><ico n="x"></ico></button></div>
+    <button class="primary new" @click="newChat"><ico n="plus"></ico>Новый чат</button>
+    <div class="side-label">История чатов</div>
+    <div class="history">
+      <div v-if="!chats.length" class="emptyHist">Здесь появятся ваши диалоги</div>
+      <div v-for="c in chats" :key="c.id" class="entry" :class="{active:c.id===activeId}">
+        <button class="chat-link" @click="selectChat(c.id)" :title="c.title"><ico n="message-square"></ico><span>{{c.title}}</span></button>
+        <button class="icon more" aria-label="Действия с чатом" @click.stop="menu=menu===c.id?null:c.id"><ico n="ellipsis"></ico></button>
+        <div v-if="menu===c.id" class="popup">
+          <button @click="dialog('rename',c)"><ico n="pencil"></ico>Переименовать</button>
+          <button @click="exportChat(c)"><ico n="download"></ico>Скачать переписку</button>
+          <button class="danger" @click="dialog('remove',c)"><ico n="trash-2"></ico>Удалить</button>
+        </div>
+      </div>
+    </div>
+    <nav>
+      <button @click="openData()"><ico n="database"></ico>Данные 1С</button>
+      <button @click="settings"><ico n="settings"></ico>Настройки</button>
+    </nav>
+  </aside>
+  <main>
+    <header>
+      <button @click="side=!side" class="icon" aria-label="Показать или скрыть чаты"><ico n="panel-left"></ico></button>
+      <span class="headerTitle">{{current?.title || 'Новый чат'}}</span>
+      <button class="mode" @click="settings" title="Настройки ответа"><i></i>{{key ? 'GigaChat' : 'Локальный режим'}}<ico n="chevron-down"></ico></button>
+    </header>
+    <section class="feed" ref="feed" aria-live="polite">
+      <div class="welcome" v-if="!current">
+        <img src="hero.svg" alt="" width="250">
+        <h1>Что посмотрим в 1С?</h1>
+        <p>Спросите о продажах, клиентах или возвратах<br class="wide"> компании «ТехноОпт»</p>
+      </div>
+      <div class="thread measure" v-else>
+        <article v-for="(m,i) in current.messages" :key="current.id+'-'+i">
+          <div class="bubble">{{m.question}}</div>
+          <div v-if="!m.answer" class="waiting"><img src="mark.svg" alt="">Ищу в базе<span>…</span></div>
+          <template v-else>
+            <div class="by"><img src="mark.svg" alt=""> {{m.answer.ai?(m.answer.model||'GigaChat'):'Аналитик 1С'}}<small v-if="!m.answer.ai">Локальный ответ</small></div>
+            <div class="answer">
+              <div v-if="m.answer.warning" class="warning">{{m.answer.warning}} Ниже ответ программы.</div>
+              <p v-if="m.answer.ai">{{m.answer.ai}}</p>
+              <h3 v-if="m.answer.ai">Проверка по данным 1С</h3>
+              <div class="scope" v-if="m.answer.scope">{{m.answer.scope}}</div>
+              <p>{{m.answer.text}}</p>
+              <div class="table-wrap" v-if="m.answer.rows.length">
+                <table><thead><tr><th v-for="h in m.answer.columns">{{h}}</th></tr></thead>
+                  <tbody><tr v-for="row in m.answer.rows"><td v-for="v in row">{{v}}</td></tr></tbody>
+                </table>
+              </div>
+              <p class="note" v-if="m.answer.note">{{m.answer.note}}</p>
+              <div class="proof">
+                <span v-if="m.answer.sources.length || m.answer.books.length">Проверить</span>
+                <button v-for="(s,j) in m.answer.sources" @click="openData(s,m.answer.scope,j)"><ico n="table-2"></ico>{{labels[s.table]}}<span v-if="m.answer.sources[0].table===m.answer.sources[1]?.table">№ {{j+1}}</span> · {{s.ids.length}}<ico n="chevron-right"></ico></button>
+                <button v-for="k in m.answer.books" @click="openBook(k)"><ico n="file-text"></ico>{{bookTitle(k)}}<ico n="chevron-right"></ico></button>
+                <button class="icon" title="Копировать ответ" aria-label="Копировать ответ" @click="copy(m)"><ico n="copy"></ico></button>
+              </div>
+            </div>
+          </template>
+        </article>
+      </div>
+    </section>
+    <div class="compose measure">
+      <div class="quick">
+        <button v-for="[icon,label,q] in prompts.slice(page*3,page*3+3)" @click="ask(q)" :title="q" :disabled="busy"><ico :n="icon"></ico>{{label}}</button>
+        <button class="icon" @click="page=(page+1)%3" title="Другие вопросы" aria-label="Другие вопросы"><ico n="refresh-cw"></ico></button>
+      </div>
+      <form class="input" @submit.prevent="ask(draft)">
+        <textarea v-model="draft" ref="field" rows="2" maxlength="1000" placeholder="Задайте вопрос по данным 1С…" aria-label="Вопрос" @keydown.enter.exact.prevent="!$event.isComposing && ask(draft)" @input="resize"></textarea>
+        <div class="under">
+          <button type="button" class="origin" @click="openData()" title="Открыть исходные таблицы"><ico n="database"></ico>ТехноОпт <span>·</span> 2025–2026</button>
+          <button class="send" :disabled="!draft.trim()||busy" aria-label="Отправить" title="Отправить"><ico n="arrow-up"></ico></button>
+        </div>
+      </form>
+      <footer>Учебные данные с 01.01.2025 по 30.11.2026</footer>
+    </div>
+  </main>
+
+  <div class="overlay" v-if="modal" @click.self="close">
+    <section class="dialog" :class="{large:modal==='data'}" role="dialog" aria-modal="true" :aria-label="titles[modal]">
+      <div class="heading"><h2>{{titles[modal]}}</h2><button class="icon" aria-label="Закрыть" @click="close"><ico n="x"></ico></button></div>
+      <template v-if="modal==='settings'">
+        <p class="muted">Выберите, кто составит ответ. Поиск и расчёты программа всегда выполняет на вашем компьютере.</p>
+        <label class="choice" :class="{chosen:!online}"><input type="radio" v-model="online" :value="false"><div><strong>Локальный режим</strong><p>Работает без интернета. Показывает расчёты по таблицам и выдержки из документов.</p></div></label>
+        <label class="choice" :class="{chosen:online}"><input type="radio" v-model="online" :value="true"><div><strong>GigaChat</strong><p>Нейросеть получает вопрос, результаты расчёта и найденные тексты. Рядом с её ответом останется расчёт программы.</p></div></label>
+        <div v-if="online"><label for="key">Ключ авторизации GigaChat</label>
+          <input id="key" type="password" v-model="tempKey" @input="resetCheck" placeholder="Authorization key" autocomplete="off">
+          <p class="muted">Для физических лиц. Ключ действует в этой вкладке до обновления страницы. Ответы расходуют токены проекта.</p>
+          <div class="connection">
+            <button type="button" class="secondary" :disabled="checking || !tempKey.trim()" @click="checkConnection">
+              <ico n="refresh-cw"></ico>{{checking?'Проверяю…':'Проверить подключение'}}
+            </button>
+            <p v-if="checkError" class="warning" role="alert">{{checkError}}</p>
+            <p v-else-if="models.length" class="connected" role="status"><ico n="circle-check"></ico>Ключ принят. Список моделей получен.</p>
+            <p v-else class="muted">Проверка запрашивает список моделей без отправки вопроса.</p>
+            <label v-if="chosen || models.length">Модель для ответов
+              <select v-model="chosen">
+                <option value="">Автоматически{{models.length?' · '+models[0]:''}}</option>
+                <option v-for="name in models.length?models:[chosen]" :key="name" :value="name">{{name}}</option>
+              </select>
+            </label>
+            <p v-if="!chosen" class="muted">Программа сама выберет модель из доступных в проекте.</p>
+          </div>
+        </div>
+        <div class="actions"><button @click="close">Отмена</button><button class="primary" :disabled="online&&(!tempKey.trim()||checking||!!checkError)" @click="saveSettings">Сохранить</button></div>
+      </template>
+      <form v-if="modal==='rename'" @submit.prevent="rename">
+        <input aria-label="Название чата" maxlength="90" v-model="newTitle" ref="nameField">
+        <div class="actions"><button type="button" @click="close">Отмена</button><button class="primary" :disabled="!newTitle.trim()">Сохранить</button></div>
+      </form>
+      <template v-if="modal==='remove'">
+        <p>Удалить чат «{{target.title}}» вместе со всеми сообщениями? Восстановить его не получится.</p>
+        <div class="actions"><button @click="close">Отмена</button><button class="red" @click="remove">Удалить</button></div>
+      </template>
+      <template v-if="modal==='data'">
+        <div class="tabs"><button v-for="(label,k) in labels" :class="{selected:k===tab}" @click="changeTab(k)">{{label}}</button></div>
+        <div v-if="selection" class="selection"><span>Строки для проверки · {{sourceLabel}}</span><button @click="changeTab(tab)">Показать все строки</button></div>
+        <template v-if="tab!=='books'">
+          <div class="tools"><label class="search"><ico n="search"></ico><input v-model="search" type="search" placeholder="Поиск по таблице" aria-label="Поиск по таблице"></label>
+          <button class="secondary" @click="csv" :disabled="!filtered.length"><ico n="download"></ico>Скачать CSV</button></div>
+          <div class="dataTable" ref="scrollTable">
+            <table><thead><tr><th v-for="k in fields">{{names[k]}}</th></tr></thead>
+            <tbody><tr v-for="r in visible" :key="r.idx"><td v-for="k in fields" :class="{wrap:['comment','reason'].includes(k)}">{{format(k,r[k])}}</td></tr></tbody></table>
+            <p v-if="!visible.length" class="nothing">{{loading?'Загрузка…':'Нет подходящих строк'}}</p>
+          </div>
+          <div class="pager"><span>Строк — {{filtered.length}} <b v-if="sum">· {{sum}}</b></span><div>
+            <button class="icon" aria-label="Предыдущая страница" :disabled="sheet===0" @click="sheet--"><ico n="chevron-left"></ico></button>
+            {{sheet+1}} / {{pages}}
+            <button class="icon" aria-label="Следующая страница" :disabled="sheet+1>=pages" @click="sheet++"><ico n="chevron-right"></ico></button>
+          </div></div>
+        </template>
+        <div v-else class="reading">
+          <select v-model="book" aria-label="Выбрать документ"><option v-for="(_,k) in books" :value="k">{{bookTitle(k)}}</option></select>
+          <div v-for="line in paragraphs" :class="{subtitle:line.startsWith('#')}">{{line.replace(/^#+ /,'')}}</div>
+        </div>
+      </template>
+    </section>
+  </div>
+  <div role="status" v-if="notice" class="toast">{{notice}}</div>
+</div>
+</body></html>

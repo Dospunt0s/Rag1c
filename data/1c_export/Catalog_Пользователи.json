@@ -1,0 +1,35 @@
+{
+ "odata.metadata": "http://1c.example.local/ut/odata/standard.odata/$metadata#Catalog_Пользователи",
+ "value": [
+  {
+   "Ref_Key": "b02b61c4-a3d7-4628-ace6-6fa2fd5166e6",
+   "Code": "00001",
+   "Description": "Иванов Сергей Петрович",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "5304317f-af42-412f-b838-b3268e944239",
+   "Code": "00002",
+   "Description": "Петрова Анна Сергеевна",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "0e51f30d-c6a7-4e39-84b0-32ccd7c524a5",
+   "Code": "00003",
+   "Description": "Кузнецов Дмитрий Олегович",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "ce177b4e-0837-48a3-9261-a7ab3aa2e4f9",
+   "Code": "00004",
+   "Description": "Соколова Елена Викторовна",
+   "DeletionMark": false
+  },
+  {
+   "Ref_Key": "10f1bc81-448a-4a9e-a6b2-bc5b50c187fc",
+   "Code": "00005",
+   "Description": "Морозов Алексей Игоревич",
+   "DeletionMark": false
+  }
+ ]
+}

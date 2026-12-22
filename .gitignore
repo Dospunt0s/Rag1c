@@ -1,0 +1,14 @@
+/runtime/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.db-journal
+*.db-wal
+*.db-shm
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
